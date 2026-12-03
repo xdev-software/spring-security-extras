@@ -47,17 +47,26 @@ import software.xdev.sse.vaadin.sessioncleaner.task.VaadinSessionCleanerTask;
  * This might cause sessions to accumulate in memory which will result in a (kind of) memory leak.<br/>
  * The whole situation is especially problematic when there is no authentication before a
  * VaadinSession is created.
+ *
+ * @see <a href="https://github.com/vaadin/flow/issues/24172">vaadin/flow#24172</a>
  */
 public class VaadinSessionCleaner
 {
 	private static final Logger LOG = LoggerFactory.getLogger(VaadinSessionCleaner.class);
 	
-	private final Set<VaadinSession> sessions = Collections.newSetFromMap(new ConcurrentReferenceHashMap<>());
-	
+	private final Set<VaadinSession> sessions;
 	private final List<VaadinSessionCleanerTask> tasks;
 	
 	public VaadinSessionCleaner(final List<VaadinSessionCleanerTask> tasks)
 	{
+		this(Collections.newSetFromMap(new ConcurrentReferenceHashMap<>()), tasks)
+	}
+	
+	protected VaadinSessionCleaner(
+		final Set<VaadinSession> sessions,
+		final List<VaadinSessionCleanerTask> tasks)
+	{
+		this.sessions = sessions;
 		this.tasks = tasks;
 		
 		LOG.debug(
