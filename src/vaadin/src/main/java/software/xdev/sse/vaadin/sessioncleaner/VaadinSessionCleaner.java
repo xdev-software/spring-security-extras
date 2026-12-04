@@ -59,7 +59,7 @@ public class VaadinSessionCleaner
 	
 	public VaadinSessionCleaner(final List<VaadinSessionCleanerTask> tasks)
 	{
-		this(Collections.newSetFromMap(new ConcurrentReferenceHashMap<>()), tasks)
+		this(Collections.newSetFromMap(new ConcurrentReferenceHashMap<>()), tasks);
 	}
 	
 	protected VaadinSessionCleaner(
