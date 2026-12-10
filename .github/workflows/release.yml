@@ -87,7 +87,7 @@ jobs:
 
     - name: Create Release
       id: create-release
-      uses: shogo82148/actions-create-release@cfc5a8374495dd25fe96f758cc09251ab6286911 # v1
+      uses: shogo82148/actions-create-release@c172624cc9dcd7e0a2211b7337e6860b882fc030 # v1
       with:
         tag_name: v${{ steps.version.outputs.release }}
         release_name: v${{ steps.version.outputs.release }}
@@ -128,15 +128,15 @@ jobs:
         java-version: '21'
         server-id: github-central
         server-password-env-var: PACKAGES_CENTRAL_TOKEN
-        gpg-passphrase-env-var: MAVEN_GPG_PASSPHRASE
-        gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }} # Only import once
+        mvn-server-repository-origins: github-central:https://maven.pkg.github.com
 
     - name: Publish to GitHub Packages Central
-      run: ../mvnw -B deploy -P publish -DaltDeploymentRepository=github-central::https://maven.pkg.github.com/xdev-software/central
+      run: ../mvnw -B deploy -P publish -DaltDeploymentRepository=github-central::https://maven.pkg.github.com/xdev-software/central -T4
       working-directory: src
       env:
         PACKAGES_CENTRAL_TOKEN: ${{ secrets.PACKAGES_CENTRAL_TOKEN }}
         MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }} # ASCII-armored secret key: gpg --armor --export-secret-keys KEY_ID
 
     - name: Set up JDK
       uses: actions/setup-java@v6
@@ -146,7 +146,7 @@ jobs:
         server-id: sonatype-central-portal
         server-username-env-var: MAVEN_CENTRAL_USERNAME
         server-password-env-var: MAVEN_CENTRAL_TOKEN
-        gpg-passphrase-env-var: MAVEN_GPG_PASSPHRASE
+        mvn-server-repository-origins: sonatype-central-portal:https://central.sonatype.com
 
     - name: Publish to Central Portal
       run: ../mvnw -B deploy -P publish,publish-sonatype-central-portal
@@ -155,6 +155,7 @@ jobs:
         MAVEN_CENTRAL_USERNAME: ${{ secrets.SONATYPE_MAVEN_CENTRAL_PORTAL_USERNAME }}
         MAVEN_CENTRAL_TOKEN: ${{ secrets.SONATYPE_MAVEN_CENTRAL_PORTAL_TOKEN }}
         MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }} # ASCII-armored secret key: gpg --armor --export-secret-keys KEY_ID
 
   build-pages:
     runs-on: ubuntu-latest

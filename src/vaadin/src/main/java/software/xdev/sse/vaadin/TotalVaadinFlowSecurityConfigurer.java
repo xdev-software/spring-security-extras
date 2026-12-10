@@ -32,6 +32,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.config.annotation.web.configurers.ExceptionHandlingConfigurer;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.access.AccessDeniedHandlerImpl;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
@@ -45,6 +46,8 @@ import com.vaadin.flow.shared.ApplicationConstants;
 import com.vaadin.flow.spring.security.VaadinSecurityConfigurer;
 
 import software.xdev.sse.vaadin.csrf.VaadinCSRFDisableRequestMatcherProvider;
+import software.xdev.sse.vaadin.xhrreload.ReloadingHttpStatusEntryPoint;
+import software.xdev.sse.vaadin.xhrreload.config.XHRReloadConfig;
 import software.xdev.sse.web.loginurl.LoginUrlStore;
 
 
@@ -206,25 +209,42 @@ public class TotalVaadinFlowSecurityConfigurer
 		// This is required for so that stuff like Vaadin's POST requests are not redirected to the
 		// login site (causes JavaScript crash as HTML can't be parsed).
 		cfg.defaultAuthenticationEntryPointFor(
-			new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
-			request -> {
-				final String method = request.getMethod();
-				
-				if(DO_NOT_RESPOND_UNAUTHORIZED_METHODS.contains(method))
+			this.determineDefaultAuthenticationEntryPoint(),
+			this.defaultAuthenticationEntryPointRequestMatcher()
+		);
+	}
+	
+	protected AuthenticationEntryPoint determineDefaultAuthenticationEntryPoint()
+	{
+		return this.getApplicationContext()
+			.getBeansOfType(XHRReloadConfig.class)
+			.values()
+			.stream()
+			.findFirst()
+			.<AuthenticationEntryPoint>map(c ->
+				new ReloadingHttpStatusEntryPoint(HttpStatus.UNAUTHORIZED, c))
+			.orElseGet(() -> new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED));
+	}
+	
+	protected RequestMatcher defaultAuthenticationEntryPointRequestMatcher()
+	{
+		return request -> {
+			final String method = request.getMethod();
+			
+			if(DO_NOT_RESPOND_UNAUTHORIZED_METHODS.contains(method))
+			{
+				if(this.isSpecialVaadinRequestThatNeedsUnauthorizedResponse(request, method))
 				{
-					if(this.isSpecialVaadinRequestThatNeedsUnauthorizedResponse(request, method))
-					{
-						return true;
-					}
-					
-					// Handle requests where sending a redirect would have no effect
-					// 2026-10: This relies on the Sec-Fetch-Dest header
-					return HandlerHelper.isNonHtmlInitiatedRequest(request);
+					return true;
 				}
 				
-				return true;
+				// Handle requests where sending a redirect would have no effect
+				// 2026-10: This relies on the Sec-Fetch-Dest header
+				return HandlerHelper.isNonHtmlInitiatedRequest(request);
 			}
-		);
+			
+			return true;
+		};
 	}
 	
 	// Special cases where an unauthorized needs to be sent
