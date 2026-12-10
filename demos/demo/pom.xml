@@ -109,10 +109,16 @@
 					</exclusion>
 				</exclusions>
 			</dependency>
+			<!-- Use a version that does not bring Jackson Databind until Spring Boot ships v13 -->
 			<dependency>
-				<groupId>software.xdev</groupId>
-				<artifactId>flyway-core-slim</artifactId>
-				<version>2.0.0</version>
+				<groupId>org.flywaydb</groupId>
+				<artifactId>flyway-core</artifactId>
+				<version>13.13.0</version>
+			</dependency>
+			<dependency>
+				<groupId>org.flywaydb</groupId>
+				<artifactId>flyway-mysql</artifactId>
+				<version>13.13.0</version>
 			</dependency>
 
 			<!-- Spring Boot -->

@@ -73,8 +73,8 @@
 
 		<!-- Database Migration -->
 		<dependency>
-			<groupId>software.xdev</groupId>
-			<artifactId>flyway-core-slim</artifactId>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-core</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.flywaydb</groupId>
