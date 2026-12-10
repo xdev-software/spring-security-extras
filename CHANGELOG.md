@@ -1,3 +1,9 @@
+# 2.7.0
+* vaadin
+  * `TotalVaadinFlowSecurityConfigurer#addDefaultAuthenticationEntryPointFor` now adds the reload header if available
+    * This helps in situations where a `RefreshFilter` is not available
+* Updated dependencies
+
 # 2.6.1
 * vaadin
   * Correctly respond `401` to 3 special request (HEAD `sw.js` connectivity check, GET `init` and `webcomponent-sync`)
