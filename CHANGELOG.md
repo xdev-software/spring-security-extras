@@ -1,3 +1,7 @@
+# 2.7.1
+* vaadin
+  * Updated `xhrAdapter.js` to ignore responses that are sent during logout
+
 # 2.7.0
 * vaadin
   * `TotalVaadinFlowSecurityConfigurer#addDefaultAuthenticationEntryPointFor` now adds the reload header if available

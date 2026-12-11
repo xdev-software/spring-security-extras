@@ -265,6 +265,7 @@ public class TotalVaadinFlowSecurityConfigurer
 	// endregion
 	
 	// region CSRF
+	@SuppressWarnings("java:S4502")
 	protected void initCSRF(final HttpSecurity http)
 	{
 		final List<RequestMatcher> vaadinCSRFDisableRequestMatchers = this.getApplicationContext()
