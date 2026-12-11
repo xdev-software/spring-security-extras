@@ -19,6 +19,8 @@
 		<com.vaadin.version>25.3.8</com.vaadin.version>
 
 		<org.springframework.boot.version>4.2.0</org.springframework.boot.version>
+
+		<org.flyway.version>13.14.0</org.flyway.version>
 	</properties>
 
 	<modules>
@@ -113,12 +115,12 @@
 			<dependency>
 				<groupId>org.flywaydb</groupId>
 				<artifactId>flyway-core</artifactId>
-				<version>13.13.0</version>
+				<version>${org.flyway.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>org.flywaydb</groupId>
 				<artifactId>flyway-mysql</artifactId>
-				<version>13.13.0</version>
+				<version>${org.flyway.version}</version>
 			</dependency>
 
 			<!-- Spring Boot -->
